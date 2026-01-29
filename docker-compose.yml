@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: keycloak_postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - kc_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev --import-realm
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./realm:/opt/keycloak/data/import
+
+volumes:
+  kc_postgres_data:

@@ -1,0 +1,30 @@
+name: Keycloak Docker CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  keycloak-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare env
+        run: cp .env.example .env
+
+      - name: Start containers
+        run: docker compose up -d
+
+      - name: Wait for Keycloak
+        run: |
+          for i in {1..15}; do
+            curl -f http://localhost:8080 && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Stop containers
+        run: docker compose down

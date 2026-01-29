@@ -1,0 +1,9 @@
+### macOS ###
+# General
+.DS_Store
+
+# Environment Variables
+.env
+
+# Visual Studio Code
+.vscode/
